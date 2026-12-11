@@ -1,0 +1,14 @@
+# CLion build folders
+cmake-build-*/
+
+# CLion personal settings
+.idea/
+
+# macOS
+.DS_Store
+
+# Program data files
+data/
+
+# Terminal build folder
+build/
