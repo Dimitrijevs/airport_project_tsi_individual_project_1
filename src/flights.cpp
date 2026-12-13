@@ -604,6 +604,7 @@ static bool isInWrongOrder(const Flight& first, const Flight& second, FlightSort
     }
 }
 
+// bubble sort
 // & = reference to the real data, changes here change the original
 void sortFlights(AirportData& data, FlightSortCriterion criterion)
 {

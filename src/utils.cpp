@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <limits>
@@ -11,7 +12,6 @@ using namespace std;
 const int INPUT_BUFFER_SIZE = 256;
 const char ASK_USER_FOR_CHOICE[] = "Your choice: ";
 const char ASK_USER_TO_ENTER[] = "Press Enter to continue...";
-const char CLEAR_SCREEN_CODE[] = "\033[2J\033[H";
 
 const int MIN_YEAR = 2000;
 const int MAX_YEAR = 2100;
@@ -45,24 +45,49 @@ static bool isBlank(const char text[])
     return true;
 }
 
+// reads the whole line, also an empty one (when the user only presses Enter)
+// cin >> would skip empty lines and wait, so the user would get no message
+static void readLine(char buffer[])
+{
+    cin.getline(buffer, INPUT_BUFFER_SIZE);
+
+    if (cin.fail())
+    {
+        cin.clear();
+        skipRestOfLine();
+        buffer[0] = '\0';
+    }
+}
+
+// & = reference to the real value, changes here change the original
+// turns the text into a whole number, for example "220" -> 220
+// returns false if the text is empty, has letters or extra symbols (for example "", "abc", "22x")
+static bool parseLong(const char text[], long& value)
+{
+    // strtol = string to long, 10 = normal numbers (digits 0-9)
+    // strtol stops at the first non-digit and puts in end the place where it stopped
+    char* end;
+    value = strtol(text, &end, 10);
+
+    // end == text = no digits were read, *end != '\0' = there is extra text after the number
+    return end != text && *end == '\0';
+}
+
 int readMenuChoice(int maxItem)
 {
     cout << ASK_USER_FOR_CHOICE;
 
-    int choice;
-    cin >> choice;
+    char buffer[INPUT_BUFFER_SIZE];
+    readLine(buffer);
 
-    bool isNumber = !cin.fail() && cin.peek() == '\n';
+    long choice;
 
-    cin.clear();
-    skipRestOfLine();
-
-    if (!isNumber || choice < 0 || choice > maxItem)
+    if (!parseLong(buffer, choice) || choice < 0 || choice > maxItem)
     {
         return INVALID_CHOICE;
     }
 
-    return choice;
+    return static_cast<int>(choice);
 }
 
 int readInt(const char prompt[], int minValue, int maxValue)
@@ -71,15 +96,12 @@ int readInt(const char prompt[], int minValue, int maxValue)
     {
         cout << prompt;
 
-        int value;
-        cin >> value;
+        char buffer[INPUT_BUFFER_SIZE];
+        readLine(buffer);
 
-        bool isNumber = !cin.fail() && cin.peek() == '\n';
+        long value;
 
-        cin.clear();
-        skipRestOfLine();
-
-        if (!isNumber)
+        if (!parseLong(buffer, value))
         {
             cout << "Please enter a number" << endl;
         }
@@ -89,7 +111,7 @@ int readInt(const char prompt[], int minValue, int maxValue)
         }
         else
         {
-            return value;
+            return static_cast<int>(value);
         }
     }
 }
@@ -137,13 +159,16 @@ double readDouble(const char prompt[], double minValue, double maxValue)
     {
         cout << prompt;
 
-        double value;
-        cin >> value;
+        char buffer[INPUT_BUFFER_SIZE];
+        readLine(buffer);
 
-        bool isNumber = !cin.fail() && cin.peek() == '\n';
+        // strtod = string to double, for example "120.50" -> 120.5
+        // strtod stops at the first letter that is not part of a number and puts in end the place where it stopped
+        char* end;
+        double value = strtod(buffer, &end);
 
-        cin.clear();
-        skipRestOfLine();
+        // end == buffer = no number was read, *end != '\0' = there is extra text after the number
+        bool isNumber = end != buffer && *end == '\0';
 
         if (!isNumber)
         {
@@ -157,18 +182,6 @@ double readDouble(const char prompt[], double minValue, double maxValue)
         {
             return value;
         }
-    }
-}
-
-static void readLine(char buffer[])
-{
-    cin.getline(buffer, INPUT_BUFFER_SIZE);
-
-    if (cin.fail())
-    {
-        cin.clear();
-        skipRestOfLine();
-        buffer[0] = '\0';
     }
 }
 
@@ -369,11 +382,6 @@ void formatDate(const Date& date, char result[])
 void formatTime(const Time& time, char result[])
 {
     snprintf(result, TIME_TEXT_SIZE, "%02d:%02d", time.hours, time.minutes);
-}
-
-void clearScreen()
-{
-    cout << CLEAR_SCREEN_CODE << flush;
 }
 
 void printLine(int length)

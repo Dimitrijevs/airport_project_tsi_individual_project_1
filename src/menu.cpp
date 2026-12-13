@@ -14,7 +14,6 @@ const char WRONG_CHOICE_MESSAGE[] = "Wrong choice. Please try again";
 
 static void showBanner()
 {
-    clearScreen();
     cout << "=============================================" << endl;
     cout << "         RIGA AIRPORT - ADMINISTRATION" << endl;
     cout << "=============================================" << endl;

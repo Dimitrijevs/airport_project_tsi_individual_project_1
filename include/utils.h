@@ -22,6 +22,5 @@ int compareDates(const Date& first, const Date& second);
 int compareDateTime(const Date& firstDate, const Time& firstTime, const Date& secondDate, const Time& secondTime);
 void formatDate(const Date& date, char result[]);
 void formatTime(const Time& time, char result[]);
-void clearScreen();
 void printLine(int length);
 void waitForEnter();
