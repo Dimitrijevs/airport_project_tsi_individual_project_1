@@ -34,7 +34,6 @@ const char ASK_USER_FOR_MIN_PRICE[] = "Enter minimum ticket price: ";
 const char ASK_USER_FOR_MAX_PRICE[] = "Enter maximum ticket price: ";
 const char ASK_USER_FOR_SEARCH_DATE[] = "Enter departure date (dd.mm.yyyy): ";
 
-// & = reference to the real data (no copy), const = read-only
 int findFlight(const AirportData& data, int flightId)
 {
     for (int i = 0; i < data.flightCount; i++)
@@ -48,9 +47,6 @@ int findFlight(const AirportData& data, int flightId)
     return NOT_FOUND;
 }
 
-// & = reference to the real data (no copy), const = read-only
-// gives the ID for a new flight: the biggest ID in use + 1, so it is always free
-// not flightCount + 1, because after deleting that ID could already be taken
 int getNextFlightId(const AirportData& data)
 {
     int maxId = 0;
@@ -66,7 +62,6 @@ int getNextFlightId(const AirportData& data)
     return maxId + 1;
 }
 
-// & = reference to the real flight (no copy), const = read-only
 static void printFlightRow(const Flight& flight)
 {
     char dateText[DATE_TEXT_SIZE];
@@ -74,7 +69,6 @@ static void printFlightRow(const Flight& flight)
     formatDate(flight.departureDate, dateText);
     formatTime(flight.departureTime, timeText);
 
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(ID_COLUMN_WIDTH) << flight.id
          << setw(DESTINATION_COLUMN_WIDTH) << flight.destination
          << setw(DATE_COLUMN_WIDTH) << dateText
@@ -84,7 +78,6 @@ static void printFlightRow(const Flight& flight)
          << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void printFlightsTable(const AirportData& data, const int indexes[], int indexCount)
 {
     if (indexCount == 0)
@@ -94,7 +87,6 @@ void printFlightsTable(const AirportData& data, const int indexes[], int indexCo
     }
 
     printLine(TABLE_WIDTH);
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(ID_COLUMN_WIDTH) << "ID"
          << setw(DESTINATION_COLUMN_WIDTH) << "Destination"
          << setw(DATE_COLUMN_WIDTH) << "Date"
@@ -112,10 +104,8 @@ void printFlightsTable(const AirportData& data, const int indexes[], int indexCo
     cout << "Total flights: " << indexCount << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void printAllFlights(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > VIEW ALL FLIGHTS";
     cout << endl;
@@ -130,7 +120,6 @@ void printAllFlights(const AirportData& data)
     printFlightsTable(data, indexes, data.flightCount);
 }
 
-// & = reference to the real data (no copy), const = read-only
 static bool readExistingPlaneRegistration(const AirportData& data, char registrationNumber[])
 {
     readText(ASK_USER_FOR_PLANE, registrationNumber, MAX_REGISTRATION_LENGTH);
@@ -145,7 +134,6 @@ static bool readExistingPlaneRegistration(const AirportData& data, char registra
     return true;
 }
 
-// & = reference to the real flight, changes here change the original
 static void readFlightDetails(Flight& flight)
 {
     readText(ASK_USER_FOR_DESTINATION, flight.destination, MAX_DESTINATION_LENGTH);
@@ -154,10 +142,8 @@ static void readFlightDetails(Flight& flight)
     flight.ticketPrice = readDouble(ASK_USER_FOR_PRICE, MIN_TICKET_PRICE, MAX_TICKET_PRICE);
 }
 
-// & = reference to the real data, changes here change the original
 void addFlight(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > ADD FLIGHT";
     cout << endl;
@@ -192,7 +178,6 @@ void addFlight(AirportData& data)
     cout << "Flight added successfully. Flight ID: " << flight.id << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 int readExistingFlight(const AirportData& data)
 {
     int flightId = readInt(ASK_USER_FOR_FLIGHT_ID, FIRST_ID, MAX_ID);
@@ -206,10 +191,8 @@ int readExistingFlight(const AirportData& data)
     return index;
 }
 
-// & = reference to the real data, changes here change the original
 void editFlight(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > EDIT FLIGHT";
     cout << endl;
@@ -238,6 +221,17 @@ void editFlight(AirportData& data)
         return;
     }
 
+    int passengerCount = countPassengersOnFlight(data, changedFlight.id);
+    int seatCount = data.planes[findPlane(data, changedFlight.planeRegistration)].seatCount;
+
+    if (passengerCount > seatCount)
+    {
+        cout << "Plane " << changedFlight.planeRegistration << " has only " << seatCount
+             << " seats, but this flight has " << passengerCount << " passengers" << endl;
+        cout << "The flight is not changed" << endl;
+        return;
+    }
+
     readFlightDetails(changedFlight);
 
     data.flights[index] = changedFlight;
@@ -246,14 +240,12 @@ void editFlight(AirportData& data)
     cout << "Flight " << changedFlight.id << " edited successfully" << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 int countFlightsOfPlane(const AirportData& data, const char registrationNumber[])
 {
     int flightCount = 0;
 
     for (int i = 0; i < data.flightCount; i++)
     {
-        // strcmp = compares two strings letter by letter, 0 means they are the same (== would not work for char arrays)
         if (strcmp(data.flights[i].planeRegistration, registrationNumber) == 0)
         {
             flightCount++;
@@ -263,14 +255,12 @@ int countFlightsOfPlane(const AirportData& data, const char registrationNumber[]
     return flightCount;
 }
 
-// & = reference to the real data (no copy), const = read-only
 int countPassengersOfPlane(const AirportData& data, const char registrationNumber[])
 {
     int passengerCount = 0;
 
     for (int i = 0; i < data.flightCount; i++)
     {
-        // strcmp = compares two strings letter by letter, 0 means they are the same (== would not work for char arrays)
         if (strcmp(data.flights[i].planeRegistration, registrationNumber) == 0)
         {
             passengerCount += countPassengersOnFlight(data, data.flights[i].id);
@@ -280,7 +270,26 @@ int countPassengersOfPlane(const AirportData& data, const char registrationNumbe
     return passengerCount;
 }
 
-// & = reference to the real data (no copy), const = read-only
+int getMaxPassengersOnFlightOfPlane(const AirportData& data, const char registrationNumber[])
+{
+    int maxPassengerCount = 0;
+
+    for (int i = 0; i < data.flightCount; i++)
+    {
+        if (strcmp(data.flights[i].planeRegistration, registrationNumber) == 0)
+        {
+            int passengerCount = countPassengersOnFlight(data, data.flights[i].id);
+
+            if (passengerCount > maxPassengerCount)
+            {
+                maxPassengerCount = passengerCount;
+            }
+        }
+    }
+
+    return maxPassengerCount;
+}
+
 int getSeatCountOfFlight(const AirportData& data, int flightIndex)
 {
     int planeIndex = findPlane(data, data.flights[flightIndex].planeRegistration);
@@ -293,7 +302,6 @@ int getSeatCountOfFlight(const AirportData& data, int flightIndex)
     return data.planes[planeIndex].seatCount;
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlight(AirportData& data, int index)
 {
     deletePassengersOfFlight(data, data.flights[index].id);
@@ -306,12 +314,10 @@ void deleteFlight(AirportData& data, int index)
     data.flightCount--;
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlightsOfPlane(AirportData& data, const char registrationNumber[])
 {
     for (int i = data.flightCount - 1; i >= 0; i--)
     {
-        // strcmp = compares two strings letter by letter, 0 means they are the same (== would not work for char arrays)
         if (strcmp(data.flights[i].planeRegistration, registrationNumber) == 0)
         {
             deleteFlight(data, i);
@@ -326,10 +332,8 @@ static bool confirmDeleting(int flightCount, int passengerCount)
     return readYesNo("Delete them?");
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlightById(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > DELETE FLIGHTS > BY FLIGHT ID";
     cout << endl;
@@ -363,10 +367,8 @@ void deleteFlightById(AirportData& data)
     cout << "Flight " << flightId << " deleted successfully" << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlightsByPlane(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > DELETE FLIGHTS > BY PLANE";
     cout << endl;
@@ -401,10 +403,8 @@ void deleteFlightsByPlane(AirportData& data)
     cout << "Flights deleted successfully: " << flightCount << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlightsBeforeDate(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > DELETE FLIGHTS > BY DEPARTURE DATE";
     cout << endl;
@@ -449,7 +449,6 @@ void deleteFlightsBeforeDate(AirportData& data)
     cout << "Flights deleted successfully: " << flightCount << endl;
 }
 
-// & = reference to the real data, changes here change the original
 static void offerDeletingShownFlights(AirportData& data, const int indexes[], int indexCount)
 {
     if (indexCount == 0)
@@ -465,7 +464,6 @@ static void offerDeletingShownFlights(AirportData& data, const int indexes[], in
         passengerCount += countPassengersOnFlight(data, data.flights[indexes[i]].id);
     }
 
-    // cout << endl works as a \n
     cout << endl;
     cout << "Passengers on the shown flights: " << passengerCount;
     cout << endl;
@@ -480,10 +478,8 @@ static void offerDeletingShownFlights(AirportData& data, const int indexes[], in
     cout << "Flights deleted successfully: " << indexCount << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void searchByDestination(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > SEARCH FLIGHTS > BY DESTINATION";
     cout << endl;
@@ -511,10 +507,8 @@ void searchByDestination(AirportData& data)
     offerDeletingShownFlights(data, indexes, indexCount);
 }
 
-// & = reference to the real data, changes here change the original
 void searchByPriceRange(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > SEARCH FLIGHTS > BY TICKET PRICE RANGE";
     cout << endl;
@@ -544,10 +538,8 @@ void searchByPriceRange(AirportData& data)
     offerDeletingShownFlights(data, indexes, indexCount);
 }
 
-// & = reference to the real data, changes here change the original
 void searchByDate(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > FLIGHTS > SEARCH FLIGHTS > BY DEPARTURE DATE";
     cout << endl;
@@ -574,7 +566,6 @@ void searchByDate(AirportData& data)
     offerDeletingShownFlights(data, indexes, indexCount);
 }
 
-// & = reference to the real data, changes here change the original
 void deleteShownFlights(AirportData& data, const int indexes[], int indexCount)
 {
     for (int i = indexCount - 1; i >= 0; i--)
@@ -586,7 +577,6 @@ void deleteShownFlights(AirportData& data, const int indexes[], int indexCount)
     savePassengers(data);
 }
 
-// & = reference to the real first and second (no copy), const = read-only
 static bool isInWrongOrder(const Flight& first, const Flight& second, FlightSortCriterion criterion)
 {
     if (criterion == SORT_CRITERION_PRICE)
@@ -604,8 +594,6 @@ static bool isInWrongOrder(const Flight& first, const Flight& second, FlightSort
     }
 }
 
-// bubble sort
-// & = reference to the real data, changes here change the original
 void sortFlights(AirportData& data, FlightSortCriterion criterion)
 {
     for (int pass = 0; pass < data.flightCount - 1; pass++)
@@ -632,10 +620,8 @@ void sortFlights(AirportData& data, FlightSortCriterion criterion)
     saveFlights(data);
 }
 
-// & = reference to the real data (no copy), const = read-only
 static void showSortedFlights(const AirportData& data, const char title[])
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << title;
     cout << endl;
@@ -650,21 +636,18 @@ static void showSortedFlights(const AirportData& data, const char title[])
     printFlightsTable(data, indexes, data.flightCount);
 }
 
-// & = reference to the real data, changes here change the original
 void sortByPrice(AirportData& data)
 {
     sortFlights(data, SORT_CRITERION_PRICE);
     showSortedFlights(data, "MAIN MENU > FLIGHTS > SORT FLIGHTS > BY TICKET PRICE");
 }
 
-// & = reference to the real data, changes here change the original
 void sortByDestination(AirportData& data)
 {
     sortFlights(data, SORT_CRITERION_DESTINATION);
     showSortedFlights(data, "MAIN MENU > FLIGHTS > SORT FLIGHTS > BY DESTINATION");
 }
 
-// & = reference to the real data, changes here change the original
 void sortByDeparture(AirportData& data)
 {
     sortFlights(data, SORT_CRITERION_DEPARTURE);

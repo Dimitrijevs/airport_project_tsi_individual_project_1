@@ -18,7 +18,6 @@ const char ASK_USER_FOR_PASSENGER_ID[] = "Enter passenger ID: ";
 const char ASK_USER_FOR_NAME[] = "Enter name: ";
 const char ASK_USER_FOR_SURNAME[] = "Enter surname: ";
 
-// & = reference to the real data (no copy), const = read-only
 int findPassenger(const AirportData& data, int passengerId)
 {
     for (int i = 0; i < data.passengerCount; i++)
@@ -32,9 +31,6 @@ int findPassenger(const AirportData& data, int passengerId)
     return NOT_FOUND;
 }
 
-// & = reference to the real data (no copy), const = read-only
-// gives the ID for a new passenger: the biggest ID in use + 1, so it is always free
-// not passengerCount + 1, because after deleting that ID could already be taken
 int getNextPassengerId(const AirportData& data)
 {
     int maxId = 0;
@@ -50,7 +46,6 @@ int getNextPassengerId(const AirportData& data)
     return maxId + 1;
 }
 
-// & = reference to the real data (no copy), const = read-only
 int countPassengersOnFlight(const AirportData& data, int flightId)
 {
     int passengerCount = 0;
@@ -66,10 +61,8 @@ int countPassengersOnFlight(const AirportData& data, int flightId)
     return passengerCount;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void printPassengersTable(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PASSENGERS > VIEW ALL PASSENGERS";
     cout << endl;
@@ -81,7 +74,6 @@ void printPassengersTable(const AirportData& data)
     }
 
     printLine(TABLE_WIDTH);
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(ID_COLUMN_WIDTH) << "ID"
          << setw(NAME_COLUMN_WIDTH) << "Name"
          << setw(SURNAME_COLUMN_WIDTH) << "Surname"
@@ -90,10 +82,8 @@ void printPassengersTable(const AirportData& data)
 
     for (int i = 0; i < data.passengerCount; i++)
     {
-        // & = reference to the real passenger in the list (no copy), const = read-only
         const Passenger& passenger = data.passengers[i];
 
-        // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
         cout << setw(ID_COLUMN_WIDTH) << passenger.id
              << setw(NAME_COLUMN_WIDTH) << passenger.name
              << setw(SURNAME_COLUMN_WIDTH) << passenger.surname
@@ -104,7 +94,6 @@ void printPassengersTable(const AirportData& data)
     cout << "Total passengers: " << data.passengerCount << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 static int readFlightWithFreeSeats(const AirportData& data)
 {
     int flightIndex = readExistingFlight(data);
@@ -125,10 +114,8 @@ static int readFlightWithFreeSeats(const AirportData& data)
     return flightIndex;
 }
 
-// & = reference to the real data, changes here change the original
 void addPassenger(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PASSENGERS > ADD PASSENGER";
     cout << endl;
@@ -166,7 +153,6 @@ void addPassenger(AirportData& data)
     cout << "Passenger added successfully. Passenger ID: " << passenger.id << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 static int readExistingPassenger(const AirportData& data)
 {
     int passengerId = readInt(ASK_USER_FOR_PASSENGER_ID, FIRST_ID, MAX_ID);
@@ -180,10 +166,8 @@ static int readExistingPassenger(const AirportData& data)
     return index;
 }
 
-// & = reference to the real data, changes here change the original
 void editPassenger(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PASSENGERS > EDIT PASSENGER";
     cout << endl;
@@ -235,7 +219,6 @@ void editPassenger(AirportData& data)
     cout << "Passenger " << changedPassenger.id << " edited successfully" << endl;
 }
 
-// & = reference to the real data, changes here change the original
 static void deletePassengerAt(AirportData& data, int index)
 {
     for (int i = index; i < data.passengerCount - 1; i++)
@@ -246,10 +229,8 @@ static void deletePassengerAt(AirportData& data, int index)
     data.passengerCount--;
 }
 
-// & = reference to the real data, changes here change the original
 void deletePassenger(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PASSENGERS > DELETE PASSENGER";
     cout << endl;
@@ -275,7 +256,6 @@ void deletePassenger(AirportData& data)
     cout << "Passenger " << passengerId << " deleted successfully" << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void deletePassengersOfFlight(AirportData& data, int flightId)
 {
     for (int i = data.passengerCount - 1; i >= 0; i--)

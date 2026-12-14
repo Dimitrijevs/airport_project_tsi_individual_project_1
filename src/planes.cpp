@@ -3,6 +3,7 @@
 #include "flights.h"
 #include "utils.h"
 
+#include <cstdio>
 #include <cstring>
 #include <iomanip>
 #include <iostream>
@@ -20,14 +21,13 @@ const int TABLE_WIDTH = NUMBER_COLUMN_WIDTH + REGISTRATION_COLUMN_WIDTH + MODEL_
 
 const char ASK_USER_FOR_REGISTRATION[] = "Enter registration number (for example, YL-ABC): ";
 const char ASK_USER_FOR_MODEL[] = "Enter model (for example, Airbus A220-300): ";
-const char ASK_USER_FOR_SEATS[] = "Enter number of seats (1-500): ";
+const char ASK_USER_FOR_SEATS[] = "Enter number of seats (%d-%d): ";
+const int SEATS_PROMPT_SIZE = 64;
 
-// & = reference to the real data (no copy), const = read-only
 int findPlane(const AirportData& data, const char registrationNumber[])
 {
     for (int i = 0; i < data.planeCount; i++)
     {
-        // strcmp = compares two strings letter by letter, 0 means they are the same (== would not work for char arrays)
         if (strcmp(data.planes[i].registrationNumber, registrationNumber) == 0)
         {
             return i;
@@ -37,20 +37,16 @@ int findPlane(const AirportData& data, const char registrationNumber[])
     return NOT_FOUND;
 }
 
-// & = reference to the real plane (no copy), const = read-only
 static void printPlaneRow(const Plane& plane, int number)
 {
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(NUMBER_COLUMN_WIDTH) << number
          << setw(REGISTRATION_COLUMN_WIDTH) << plane.registrationNumber
          << setw(MODEL_COLUMN_WIDTH) << plane.model
          << setw(SEATS_COLUMN_WIDTH) << plane.seatCount << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void printPlanesTable(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PLANES > VIEW ALL PLANES";
     cout << endl;
@@ -62,7 +58,6 @@ void printPlanesTable(const AirportData& data)
     }
 
     printLine(TABLE_WIDTH);
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(NUMBER_COLUMN_WIDTH) << "No"
          << setw(REGISTRATION_COLUMN_WIDTH) << "Registration"
          << setw(MODEL_COLUMN_WIDTH) << "Model"
@@ -78,7 +73,6 @@ void printPlanesTable(const AirportData& data)
     cout << "Total planes: " << data.planeCount << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 static int readExistingPlane(const AirportData& data)
 {
     char registrationNumber[MAX_REGISTRATION_LENGTH + 1];
@@ -95,10 +89,16 @@ static int readExistingPlane(const AirportData& data)
     return index;
 }
 
-// & = reference to the real data, changes here change the original
+static int readSeatCount(int minSeats)
+{
+    char prompt[SEATS_PROMPT_SIZE];
+    snprintf(prompt, SEATS_PROMPT_SIZE, ASK_USER_FOR_SEATS, minSeats, MAX_SEATS);
+
+    return readInt(prompt, minSeats, MAX_SEATS);
+}
+
 void addPlane(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PLANES > ADD PLANE";
     cout << endl;
@@ -120,7 +120,7 @@ void addPlane(AirportData& data)
     }
 
     readText(ASK_USER_FOR_MODEL, plane.model, MAX_MODEL_LENGTH);
-    plane.seatCount = readInt(ASK_USER_FOR_SEATS, MIN_SEATS, MAX_SEATS);
+    plane.seatCount = readSeatCount(MIN_SEATS);
 
     data.planes[data.planeCount] = plane;
     data.planeCount++;
@@ -129,10 +129,8 @@ void addPlane(AirportData& data)
     cout << "Plane " << plane.registrationNumber << " added successfully" << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void editPlane(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PLANES > EDIT PLANE";
     cout << endl;
@@ -144,23 +142,32 @@ void editPlane(AirportData& data)
         return;
     }
 
-    // & = reference to the real plane in the list, changes here change the list
     Plane& plane = data.planes[index];
 
     cout << "Current model: " << plane.model << endl;
     cout << "Current number of seats: " << plane.seatCount << endl;
 
+    int minSeats = getMaxPassengersOnFlightOfPlane(data, plane.registrationNumber);
+
+    if (minSeats > MIN_SEATS)
+    {
+        cout << "A flight of this plane has " << minSeats << " passengers, so the plane needs at least "
+             << minSeats << " seats" << endl;
+    }
+    else
+    {
+        minSeats = MIN_SEATS;
+    }
+
     readText(ASK_USER_FOR_MODEL, plane.model, MAX_MODEL_LENGTH);
-    plane.seatCount = readInt(ASK_USER_FOR_SEATS, MIN_SEATS, MAX_SEATS);
+    plane.seatCount = readSeatCount(minSeats);
     savePlanes(data);
 
     cout << "Plane " << plane.registrationNumber << " edited successfully" << endl;
 }
 
-// & = reference to the real data, changes here change the original
 void deletePlane(AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > PLANES > DELETE PLANE";
     cout << endl;

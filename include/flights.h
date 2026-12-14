@@ -20,6 +20,7 @@ void editFlight(AirportData& data);
 
 int countFlightsOfPlane(const AirportData& data, const char registrationNumber[]);
 int countPassengersOfPlane(const AirportData& data, const char registrationNumber[]);
+int getMaxPassengersOnFlightOfPlane(const AirportData& data, const char registrationNumber[]);
 void deleteFlight(AirportData& data, int index);
 void deleteFlightsOfPlane(AirportData& data, const char registrationNumber[]);
 

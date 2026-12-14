@@ -15,7 +15,6 @@ int main()
 
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Exit)
     do
     {
         showMainMenu();
@@ -39,7 +38,6 @@ int main()
         }
         else if (choice == MAIN_EXIT)
         {
-            // cout << endl works as a \n
             cout << endl;
             cout << "Goodbye!";
             cout << endl;

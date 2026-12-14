@@ -22,7 +22,6 @@ static void showBanner()
 static void showMenuHeader(const char title[])
 {
     showBanner();
-    // cout << endl works as a \n
     cout << endl;
     cout << title;
     cout << endl;
@@ -51,12 +50,10 @@ void showMainMenu()
     showMenuFooter();
 }
 
-// & = reference to the real data, changes here change the original
 void planesMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > PLANES");
@@ -97,12 +94,10 @@ void planesMenu(AirportData& data)
     while (choice != DATA_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void flightsMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > FLIGHTS");
@@ -152,12 +147,10 @@ void flightsMenu(AirportData& data)
     while (choice != DATA_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void passengersMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > PASSENGERS");
@@ -198,12 +191,10 @@ void passengersMenu(AirportData& data)
     while (choice != DATA_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void calculationsMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > CALCULATIONS");
@@ -244,12 +235,10 @@ void calculationsMenu(AirportData& data)
     while (choice != CALCULATIONS_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void deleteFlightsMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > FLIGHTS > DELETE FLIGHTS");
@@ -284,12 +273,10 @@ void deleteFlightsMenu(AirportData& data)
     while (choice != DELETE_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void searchFlightsMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > FLIGHTS > SEARCH FLIGHTS");
@@ -324,12 +311,10 @@ void searchFlightsMenu(AirportData& data)
     while (choice != SEARCH_RETURN);
 }
 
-// & = reference to the real data, changes here change the original
 void sortFlightsMenu(AirportData& data)
 {
     int choice;
 
-    // do while = show the menu at least once, then show it again after each action until the user chooses 0 (Return)
     do
     {
         showMenuHeader("MAIN MENU > FLIGHTS > SORT FLIGHTS");

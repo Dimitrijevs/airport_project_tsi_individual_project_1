@@ -1,5 +1,6 @@
 #include "fileManager.h"
 
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -14,14 +15,9 @@ const char PLANES_FILE[] = "data/planes.txt";
 const char FLIGHTS_FILE[] = "data/flights.txt";
 const char PASSENGERS_FILE[] = "data/passengers.txt";
 
-// a char array must have a fixed size, so i choose one big enough
-// RECORD_BUFFER_SIZE = places for one record (line) from the file (max 511 letters + 1 for the end mark '\0')
-// FIELD_BUFFER_SIZE = places for one number part of the record (line) between ';' (max 127 letters + 1 for '\0')
-// the size is also passed to the reading functions, so they never write past the end of the array
 const int RECORD_BUFFER_SIZE = 512;
 const int FIELD_BUFFER_SIZE = 128;
 
-// & = reference to the real position, changes here change the original
 static bool readField(const char record[], int& position, char field[], int maxLength)
 {
     int length = 0;
@@ -48,10 +44,8 @@ static bool readField(const char record[], int& position, char field[], int maxL
     return length > 0;
 }
 
-// & = reference to the real position and value, changes here change the original
 static bool readIntField(const char record[], int& position, int& value)
 {
-    // array for one number field (FIELD_BUFFER_SIZE places), -1 keeps the last place free for '\0'
     char field[FIELD_BUFFER_SIZE];
 
     if (!readField(record, position, field, FIELD_BUFFER_SIZE - 1))
@@ -59,22 +53,14 @@ static bool readIntField(const char record[], int& position, int& value)
         return false;
     }
 
-    // turn the text into a whole number, for example "220" -> 220
-    // strtol = string to long, 10 = normal numbers (digits 0-9)
-    // &end = end does not tell strtol where to stop, strtol stops by itself at the first non-digit
-    //        and then puts in end the place where it stopped, so we can check it below
-    // static_cast<int> = turn the long number into an int
     char* end;
     value = static_cast<int>(strtol(field, &end, 10));
 
-    // *end = the letter where reading stopped, '\0' means the whole text was a number (not "22x")
     return *end == '\0';
 }
 
-// & = reference to the real position and value, changes here change the original
 static bool readDoubleField(const char record[], int& position, double& value)
 {
-    // array for one number field (FIELD_BUFFER_SIZE places), -1 keeps the last place free for '\0'
     char field[FIELD_BUFFER_SIZE];
 
     if (!readField(record, position, field, FIELD_BUFFER_SIZE - 1))
@@ -82,15 +68,10 @@ static bool readDoubleField(const char record[], int& position, double& value)
         return false;
     }
 
-    // turn the text into a number with a decimal point, for example "55.55" -> 55.55
-    // strtod = string to double
-    // &end = end does not tell strtod where to stop, strtod stops by itself at the first letter that is not part of a number
-    //        and then puts in end the place where it stopped, so we can check it below
     char* end;
     value = strtod(field, &end);
 
-    // *end = the letter where reading stopped, '\0' means the whole text was a number (not "55.5x")
-    return *end == '\0';
+    return *end == '\0' && isfinite(value);
 }
 
 static bool isRecordFullyRead(const char record[], int position)
@@ -98,27 +79,18 @@ static bool isRecordFullyRead(const char record[], int position)
     return record[position] == '\0';
 }
 
-// files made on Windows end each line with "\r\n", on Mac / Linux only with "\n"
-// getline removes "\n", but "\r" stays at the end, so a number like "220\r" would not be read
-// this function removes that "\r", so the program works with files from Windows too
 static void removeLineEnd(char record[])
 {
-    // strlen = count of letters in the record
     int length = static_cast<int>(strlen(record));
 
-    // if the last letter is "\r", put the end mark '\0' in its place to cut it off
     if (length > 0 && record[length - 1] == '\r')
     {
         record[length - 1] = '\0';
     }
 }
 
-// & = reference to the real plane, changes here change the original
-// reads one record like "AB;AirScooter 1.5;220" and puts each field into the plane
-// returns true if the whole record is correct, false if something is wrong (then the record is skipped)
 static bool parsePlane(const char record[], Plane& plane)
 {
-    // position = where we are in the record, it moves forward after each field
     int position = 0;
 
     if (!readField(record, position, plane.registrationNumber, MAX_REGISTRATION_LENGTH))
@@ -136,16 +108,11 @@ static bool parsePlane(const char record[], Plane& plane)
         return false;
     }
 
-    // all fields are read, check that there is no extra text left
     return isRecordFullyRead(record, position);
 }
 
-// & = reference to the real flight, changes here change the original
-// reads one record like "1;Vilnius;15;2;2026;8;30;AB;55.55" and puts each field into the flight
-// returns true if the whole record is correct, false if something is wrong (then the record is skipped)
 static bool parseFlight(const char record[], Flight& flight)
 {
-    // position = where we are in the record, it moves forward after each field
     int position = 0;
 
     if (!readIntField(record, position, flight.id))
@@ -193,16 +160,11 @@ static bool parseFlight(const char record[], Flight& flight)
         return false;
     }
 
-    // all fields are read, check that there is no extra text left
     return isRecordFullyRead(record, position);
 }
 
-// & = reference to the real passenger, changes here change the original
-// reads one record like "1;John;Smith;1" and puts each field into the passenger
-// returns true if the whole record is correct, false if something is wrong (then the record is skipped)
 static bool parsePassenger(const char record[], Passenger& passenger)
 {
-    // position = where we are in the record, it moves forward after each field
     int position = 0;
 
     if (!readIntField(record, position, passenger.id))
@@ -225,7 +187,6 @@ static bool parsePassenger(const char record[], Passenger& passenger)
         return false;
     }
 
-    // all fields are read, check that there is no extra text left
     return isRecordFullyRead(record, position);
 }
 
@@ -239,7 +200,6 @@ static void showLoadResult(const char fileName[], int loadedCount, int skippedCo
     }
 }
 
-// & = reference to the real data, changes here change the original
 static void loadPlanes(AirportData& data)
 {
     data.planeCount = 0;
@@ -252,7 +212,6 @@ static void loadPlanes(AirportData& data)
         return;
     }
 
-    // array for one record (line) (RECORD_BUFFER_SIZE places), getline reads max RECORD_BUFFER_SIZE - 1 letters and adds '\0'
     char record[RECORD_BUFFER_SIZE];
     int skippedCount = 0;
 
@@ -281,7 +240,6 @@ static void loadPlanes(AirportData& data)
     showLoadResult(PLANES_FILE, data.planeCount, skippedCount);
 }
 
-// & = reference to the real data, changes here change the original
 static void loadFlights(AirportData& data)
 {
     data.flightCount = 0;
@@ -294,7 +252,6 @@ static void loadFlights(AirportData& data)
         return;
     }
 
-    // array for one record (line) (RECORD_BUFFER_SIZE places), getline reads max RECORD_BUFFER_SIZE - 1 letters and adds '\0'
     char record[RECORD_BUFFER_SIZE];
     int skippedCount = 0;
 
@@ -323,7 +280,6 @@ static void loadFlights(AirportData& data)
     showLoadResult(FLIGHTS_FILE, data.flightCount, skippedCount);
 }
 
-// & = reference to the real data, changes here change the original
 static void loadPassengers(AirportData& data)
 {
     data.passengerCount = 0;
@@ -336,7 +292,6 @@ static void loadPassengers(AirportData& data)
         return;
     }
 
-    // array for one record (line) (RECORD_BUFFER_SIZE places), getline reads max RECORD_BUFFER_SIZE - 1 letters and adds '\0'
     char record[RECORD_BUFFER_SIZE];
     int skippedCount = 0;
 
@@ -365,22 +320,15 @@ static void loadPassengers(AirportData& data)
     showLoadResult(PASSENGERS_FILE, data.passengerCount, skippedCount);
 }
 
-// & = reference to the real data, changes here change the original
-// loads all 3 files when the program starts, called once from main.cpp
-// main.cpp can only call this function, because loadPlanes, loadFlights and loadPassengers
-// are static (hidden inside this file)
 void loadAllData(AirportData& data)
 {
-    // create the data folder if it does not exist yet (if it exists, nothing happens)
     filesystem::create_directory(DATA_FOLDER);
 
-    // load each file into the lists in data
     loadPlanes(data);
     loadFlights(data);
     loadPassengers(data);
 }
 
-// & = reference to the real data (no copy), const = read-only
 void savePlanes(const AirportData& data)
 {
     ofstream file(PLANES_FILE);
@@ -393,7 +341,6 @@ void savePlanes(const AirportData& data)
 
     for (int i = 0; i < data.planeCount; i++)
     {
-        // & = reference to the real plane in the list (no copy), const = read-only
         const Plane& plane = data.planes[i];
 
         file << plane.registrationNumber << FIELD_SEPARATOR
@@ -402,7 +349,6 @@ void savePlanes(const AirportData& data)
     }
 }
 
-// & = reference to the real data (no copy), const = read-only
 void saveFlights(const AirportData& data)
 {
     ofstream file(FLIGHTS_FILE);
@@ -417,7 +363,6 @@ void saveFlights(const AirportData& data)
 
     for (int i = 0; i < data.flightCount; i++)
     {
-        // & = reference to the real flight in the list (no copy), const = read-only
         const Flight& flight = data.flights[i];
 
         file << flight.id << FIELD_SEPARATOR
@@ -432,7 +377,6 @@ void saveFlights(const AirportData& data)
     }
 }
 
-// & = reference to the real data (no copy), const = read-only
 void savePassengers(const AirportData& data)
 {
     ofstream file(PASSENGERS_FILE);
@@ -445,7 +389,6 @@ void savePassengers(const AirportData& data)
 
     for (int i = 0; i < data.passengerCount; i++)
     {
-        // & = reference to the real passenger in the list (no copy), const = read-only
         const Passenger& passenger = data.passengers[i];
 
         file << passenger.id << FIELD_SEPARATOR

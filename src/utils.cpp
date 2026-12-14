@@ -1,6 +1,7 @@
 #include "utils.h"
 
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -45,8 +46,6 @@ static bool isBlank(const char text[])
     return true;
 }
 
-// reads the whole line, also an empty one (when the user only presses Enter)
-// cin >> would skip empty lines and wait, so the user would get no message
 static void readLine(char buffer[])
 {
     cin.getline(buffer, INPUT_BUFFER_SIZE);
@@ -59,17 +58,11 @@ static void readLine(char buffer[])
     }
 }
 
-// & = reference to the real value, changes here change the original
-// turns the text into a whole number, for example "220" -> 220
-// returns false if the text is empty, has letters or extra symbols (for example "", "abc", "22x")
 static bool parseLong(const char text[], long& value)
 {
-    // strtol = string to long, 10 = normal numbers (digits 0-9)
-    // strtol stops at the first non-digit and puts in end the place where it stopped
     char* end;
     value = strtol(text, &end, 10);
 
-    // end == text = no digits were read, *end != '\0' = there is extra text after the number
     return end != text && *end == '\0';
 }
 
@@ -162,13 +155,10 @@ double readDouble(const char prompt[], double minValue, double maxValue)
         char buffer[INPUT_BUFFER_SIZE];
         readLine(buffer);
 
-        // strtod = string to double, for example "120.50" -> 120.5
-        // strtod stops at the first letter that is not part of a number and puts in end the place where it stopped
         char* end;
         double value = strtod(buffer, &end);
 
-        // end == buffer = no number was read, *end != '\0' = there is extra text after the number
-        bool isNumber = end != buffer && *end == '\0';
+        bool isNumber = end != buffer && *end == '\0' && isfinite(value);
 
         if (!isNumber)
         {
@@ -315,7 +305,6 @@ static bool isLeapYear(int year)
     return (year % LEAP_YEAR_STEP == 0 && year % CENTURY_YEARS != 0) || year % LEAP_CENTURY_STEP == 0;
 }
 
-// & = reference to the real date (no copy), const = read-only
 bool isValidDate(const Date& date)
 {
     if (date.year < MIN_YEAR || date.year > MAX_YEAR)
@@ -338,7 +327,6 @@ bool isValidDate(const Date& date)
     return date.day >= 1 && date.day <= daysInMonth;
 }
 
-// & = reference to the real first and second (no copy), const = read-only
 int compareDates(const Date& first, const Date& second)
 {
     if (first.year != second.year)
@@ -354,7 +342,6 @@ int compareDates(const Date& first, const Date& second)
     return first.day - second.day;
 }
 
-// & = reference to the real firstDate, firstTime, secondDate and secondTime (no copy), const = read-only
 int compareDateTime(const Date& firstDate, const Time& firstTime, const Date& secondDate, const Time& secondTime)
 {
     int dateDifference = compareDates(firstDate, secondDate);
@@ -372,13 +359,11 @@ int compareDateTime(const Date& firstDate, const Time& firstTime, const Date& se
     return firstTime.minutes - secondTime.minutes;
 }
 
-// & = reference to the real date (no copy), const = read-only
 void formatDate(const Date& date, char result[])
 {
     snprintf(result, DATE_TEXT_SIZE, "%02d.%02d.%04d", date.day, date.month, date.year);
 }
 
-// & = reference to the real time (no copy), const = read-only
 void formatTime(const Time& time, char result[])
 {
     snprintf(result, TIME_TEXT_SIZE, "%02d:%02d", time.hours, time.minutes);
@@ -395,7 +380,6 @@ void printLine(int length)
 
 void waitForEnter()
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << ASK_USER_TO_ENTER;
     skipRestOfLine();

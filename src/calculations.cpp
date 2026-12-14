@@ -17,10 +17,8 @@ const int FLIGHTS_COLUMN_WIDTH = 9;
 const int PASSENGERS_COLUMN_WIDTH = 12;
 const int TABLE_WIDTH = REGISTRATION_COLUMN_WIDTH + MODEL_COLUMN_WIDTH + FLIGHTS_COLUMN_WIDTH + PASSENGERS_COLUMN_WIDTH;
 
-// & = reference to the real data (no copy), const = read-only
 void calculateAveragePrice(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > CALCULATIONS > AVERAGE TICKET PRICE";
     cout << endl;
@@ -45,10 +43,8 @@ void calculateAveragePrice(const AirportData& data)
     cout << "Average ticket price: " << averagePrice << " EUR" << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void calculateFlightEarnings(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > CALCULATIONS > TOTAL EARNINGS FOR A FLIGHT";
     cout << endl;
@@ -66,7 +62,6 @@ void calculateFlightEarnings(const AirportData& data)
         return;
     }
 
-    // & = reference to the real flight in the list (no copy), const = read-only
     const Flight& flight = data.flights[index];
     int passengerCount = countPassengersOnFlight(data, flight.id);
     double earnings = flight.ticketPrice * passengerCount;
@@ -78,10 +73,8 @@ void calculateFlightEarnings(const AirportData& data)
     cout << "Total earnings: " << earnings << " EUR" << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void calculateFlightOccupancy(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > CALCULATIONS > OCCUPANCY OF A FLIGHT";
     cout << endl;
@@ -99,7 +92,6 @@ void calculateFlightOccupancy(const AirportData& data)
         return;
     }
 
-    // & = reference to the real flight in the list (no copy), const = read-only
     const Flight& flight = data.flights[index];
     int passengerCount = countPassengersOnFlight(data, flight.id);
     int seatCount = getSeatCountOfFlight(data, index);
@@ -118,10 +110,8 @@ void calculateFlightOccupancy(const AirportData& data)
     cout << "Occupancy: " << fixed << setprecision(PERCENT_PRECISION) << occupancy << "%" << endl;
 }
 
-// & = reference to the real data (no copy), const = read-only
 void printPlaneStatistics(const AirportData& data)
 {
-    // cout << endl works as a \n
     cout << endl;
     cout << "MAIN MENU > CALCULATIONS > FLIGHTS AND PASSENGERS FOR EACH PLANE";
     cout << endl;
@@ -133,7 +123,6 @@ void printPlaneStatistics(const AirportData& data)
     }
 
     printLine(TABLE_WIDTH);
-    // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
     cout << setw(REGISTRATION_COLUMN_WIDTH) << "Registration"
          << setw(MODEL_COLUMN_WIDTH) << "Model"
          << setw(FLIGHTS_COLUMN_WIDTH) << "Flights"
@@ -142,10 +131,8 @@ void printPlaneStatistics(const AirportData& data)
 
     for (int i = 0; i < data.planeCount; i++)
     {
-        // & = reference to the real plane in the list (no copy), const = read-only
         const Plane& plane = data.planes[i];
 
-        // setw(n) = next item takes n characters in width, filled with spaces (only for the next item)
         cout << setw(REGISTRATION_COLUMN_WIDTH) << plane.registrationNumber
              << setw(MODEL_COLUMN_WIDTH) << plane.model
              << setw(FLIGHTS_COLUMN_WIDTH) << countFlightsOfPlane(data, plane.registrationNumber)
