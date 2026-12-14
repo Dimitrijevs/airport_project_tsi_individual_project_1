@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DATATYPES_H
+#define DATATYPES_H
 
 const int MAX_REGISTRATION_LENGTH = 10;
 const int MAX_MODEL_LENGTH = 30;
@@ -14,6 +15,7 @@ const int MAX_ID = 999999;
 
 const int PRICE_PRECISION = 2;
 const char FIELD_SEPARATOR = ';';
+const int DECIMAL_BASE = 10;
 
 struct Date
 {
@@ -64,3 +66,5 @@ struct AirportData
     Passenger passengers[MAX_PASSENGERS];
     int passengerCount;
 };
+
+#endif

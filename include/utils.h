@@ -1,6 +1,8 @@
-#pragma once
+#ifndef UTILS_H
+#define UTILS_H
 
-#include "dataTypes.h"
+struct Date;
+struct Time;
 
 const int INVALID_CHOICE = -1;
 const int NOT_FOUND = -1;
@@ -24,3 +26,5 @@ void formatDate(const Date& date, char result[]);
 void formatTime(const Time& time, char result[]);
 void printLine(int length);
 void waitForEnter();
+
+#endif

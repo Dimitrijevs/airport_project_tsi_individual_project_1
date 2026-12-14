@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "dataTypes.h"
 
 #include <cctype>
 #include <cmath>
@@ -61,7 +62,7 @@ static void readLine(char buffer[])
 static bool parseLong(const char text[], long& value)
 {
     char* end;
-    value = strtol(text, &end, 10);
+    value = strtol(text, &end, DECIMAL_BASE);
 
     return end != text && *end == '\0';
 }

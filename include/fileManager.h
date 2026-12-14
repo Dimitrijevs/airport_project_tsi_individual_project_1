@@ -1,8 +1,11 @@
-#pragma once
+#ifndef FILEMANAGER_H
+#define FILEMANAGER_H
 
-#include "dataTypes.h"
+struct AirportData;
 
 void loadAllData(AirportData& data);
 void savePlanes(const AirportData& data);
 void saveFlights(const AirportData& data);
 void savePassengers(const AirportData& data);
+
+#endif

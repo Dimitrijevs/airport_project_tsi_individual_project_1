@@ -1,9 +1,12 @@
-#pragma once
+#ifndef PLANES_H
+#define PLANES_H
 
-#include "dataTypes.h"
+struct AirportData;
 
 int findPlane(const AirportData& data, const char registrationNumber[]);
 void printPlanesTable(const AirportData& data);
 void addPlane(AirportData& data);
 void editPlane(AirportData& data);
 void deletePlane(AirportData& data);
+
+#endif

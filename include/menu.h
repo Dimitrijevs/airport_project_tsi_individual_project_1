@@ -1,6 +1,7 @@
-#pragma once
+#ifndef MENU_H
+#define MENU_H
 
-#include "dataTypes.h"
+struct AirportData;
 
 enum MainMenuItem
 {
@@ -64,3 +65,5 @@ void calculationsMenu(AirportData& data);
 void deleteFlightsMenu(AirportData& data);
 void searchFlightsMenu(AirportData& data);
 void sortFlightsMenu(AirportData& data);
+
+#endif

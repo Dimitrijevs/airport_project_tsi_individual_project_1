@@ -1,6 +1,7 @@
-#pragma once
+#ifndef FLIGHTS_H
+#define FLIGHTS_H
 
-#include "dataTypes.h"
+struct AirportData;
 
 enum FlightSortCriterion
 {
@@ -37,3 +38,5 @@ void sortFlights(AirportData& data, FlightSortCriterion criterion);
 void sortByPrice(AirportData& data);
 void sortByDestination(AirportData& data);
 void sortByDeparture(AirportData& data);
+
+#endif

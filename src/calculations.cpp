@@ -1,4 +1,5 @@
 #include "calculations.h"
+#include "dataTypes.h"
 #include "flights.h"
 #include "passengers.h"
 #include "utils.h"

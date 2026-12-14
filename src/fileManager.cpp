@@ -1,4 +1,5 @@
 #include "fileManager.h"
+#include "dataTypes.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -54,7 +55,7 @@ static bool readIntField(const char record[], int& position, int& value)
     }
 
     char* end;
-    value = static_cast<int>(strtol(field, &end, 10));
+    value = static_cast<int>(strtol(field, &end, DECIMAL_BASE));
 
     return *end == '\0';
 }
